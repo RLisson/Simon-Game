@@ -2,16 +2,30 @@ var buttonColors = ["red", "blue", "green", "yellow"];
 var gamePattern = [];
 var userClickedPattern = [];
 var level = 0;
-var started = false;
+var started = false; 
+var isPlaying = false; 
 
 function nextSequence() {
+    userClickedPattern = []; 
+    level++;
+    $("#level-title").text("Level " + level);
+
     var randomNumber = Math.floor(Math.random() * 4);
     var randomChosenColor = buttonColors[randomNumber];
     gamePattern.push(randomChosenColor);
-    $("." + randomChosenColor).fadeIn(100).fadeOut(100).fadeIn(100);
-    playSound(randomChosenColor);
-    $("#level-title").text("Level " + level);
-    level++;
+
+    playSequence();
+}
+
+function playSequence(index = 0) {
+    isPlaying = true;
+    if (index < gamePattern.length) {
+        const color = gamePattern[index];
+        animatePress(color);
+        playSound(color);
+        setTimeout(() => playSequence(index + 1), 800);
+        isPlaying = false;
+    }
 }
 
 function playSound(name) {
@@ -29,10 +43,7 @@ function animatePress(currentColor) {
 function checkAnswer(currentLevel) {
     if (gamePattern[currentLevel] === userClickedPattern[currentLevel]) {
         if (userClickedPattern.length === gamePattern.length) {
-            setTimeout(function() {
-                nextSequence();
-                userClickedPattern = [];
-            }, 1000);
+            setTimeout(nextSequence, 1000);
         }
     } else {
         playSound("wrong");
@@ -53,6 +64,10 @@ function startOver() {
 }
 
 $(".grid-item").click(function() {
+    if (!started || !isPlaying)
+    {
+        return;
+    }
     var userChosenColor = $(this).attr("id");
     userClickedPattern.push(userChosenColor);
     playSound(userChosenColor);
